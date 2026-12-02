@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ابحث عن أي دوا وشوف سعره</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f4f1ea;color:#1c1c1c}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:24px;margin:8px 0 6px}
+p.sub{color:#555;margin:0 0 18px}
+.card{background:#fff;border:1px solid #e3ded2;border-radius:12px;padding:18px;margin-bottom:16px}
+label{display:block;font-size:14px;margin:12px 0 4px}
+input{width:100%;min-height:44px;padding:8px 12px;border:1px solid #bbb;border-radius:8px;font:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #bbb;background:#fff;font:inherit;cursor:pointer}
+button.primary{background:#0f766e;color:#fff;border-color:#0f766e;width:100%;margin-top:14px}
+button.google{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.link{background:none;border:0;color:#0f766e;text-decoration:underline;min-height:36px;padding:0 4px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sep{text-align:center;color:#888;margin:14px 0;font-size:13px}
+.err{color:#b42318;margin:10px 0 0;font-size:14px}
+.ok{color:#0f766e;margin:10px 0 0;font-size:14px}
+.hint{color:#666;font-size:12px;margin:6px 0 0}
+ul.list{list-style:none;margin:10px 0 0;padding:0;border:1px solid #e3ded2;border-radius:8px;overflow:hidden}
+ul.list li+li{border-top:1px solid #e3ded2}
+.opt{display:block;width:100%;text-align:start;padding:10px 14px;border:0;border-radius:0;min-height:44px}
+.opt:hover{background:#f4f1ea}
+.opt b{display:block}.opt small{display:block;color:#666}.opt .pr{color:#0f766e;font-weight:600}
+.head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.price{color:#0f766e;font-weight:700;font-size:22px;white-space:nowrap}
+dl{margin:12px 0 0}dt{color:#666;font-size:13px;margin-top:10px}dd{margin:2px 0 0}
+.warn{background:#fff7e6;border:1px solid #f0d9a8;border-radius:12px;padding:14px;font-size:14px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row"><h1>ابحث عن أي دوا وشوف سعره</h1><button id="out" class="hidden">تسجيل الخروج</button></div>
+  <p class="sub">اكتب اسم أي دوا في السوق المصري، بالعربي أو الإنجليزي أو الباركود.</p>
+
+  <section id="auth" class="card">
+    <button id="g" class="google" type="button">الدخول بحساب جوجل</button>
+    <div class="sep">أو بالإيميل</div>
+    <label for="em">الإيميل</label><input id="em" type="email" autocomplete="email" dir="ltr">
+    <label for="pw">كلمة السر (٦ حروف على الأقل)</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">
+    <button id="signin" class="primary" type="button">دخول</button>
+    <div class="row" style="margin-top:8px">
+      <button id="signup" class="link" type="button">إنشاء حساب جديد</button>
+      <button id="reset" class="link" type="button">نسيت كلمة السر</button>
+    </div>
+    <p id="msg" class="err" role="alert"></p>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="card">
+      <p id="who" class="hint" style="margin:0 0 8px"></p>
+      <label for="q">اسم الدوا أو الباركود</label>
+      <input id="q" type="search" autocomplete="off">
+      <p class="hint">اكتب أول حرفين وهتظهرلك اقتراحات.</p>
+      <p id="st" class="hint"></p>
+      <ul id="ls" class="list hidden"></ul>
+      <div id="dc" class="hidden" style="margin-top:16px;border-top:1px solid #e3ded2;padding-top:12px"></div>
+    </div>
+    <div class="warn"><b>السعر استرشادي.</b> البيانات من قاعدة بيانات مجتمعية بتتابع قرارات التسعير الرسمية لوزارة الصحة، مش مصدر حكومي مباشر. اتأكد من السعر في الصيدلية. للتأكد من تسجيل الدوا رسميًا:
+      <a href="https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx" target="_blank" rel="noopener">بحث هيئة الدواء المصرية</a>.</div>
+  </section>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider,
+  signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut }
+  from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyBxuJBR0Vmak8On2clxAKl2qBxPqK2nZ1M",
+  authDomain: "drugs-d74aa.firebaseapp.com",
+  projectId: "drugs-d74aa",
+  storageBucket: "drugs-d74aa.firebasestorage.app",
+  messagingSenderId: "1023199061192",
+  appId: "1:1023199061192:web:31c5afe6b48c0ac04131fd"
+});
+const auth = getAuth(app);
+const $ = (id) => document.getElementById(id);
+const API = "https://eg-drugs-api.mahmoudfalous.workers.dev";
+
+const ERR = {
+  "auth/invalid-email": "الإيميل مش مكتوب صح.",
+  "auth/missing-password": "اكتب كلمة السر.",
+  "auth/weak-password": "كلمة السر ضعيفة، لازم ٦ حروف على الأقل.",
+  "auth/email-already-in-use": "الإيميل ده مسجل قبل كده. جرب تدخل.",
+  "auth/invalid-credential": "الإيميل أو كلمة السر غلط.",
+  "auth/user-not-found": "مفيش حساب بالإيميل ده.",
+  "auth/wrong-password": "كلمة السر غلط.",
+  "auth/too-many-requests": "محاولات كتير. استنى شوية وجرب تاني.",
+  "auth/popup-closed-by-user": "اتقفلت نافذة جوجل قبل ما تخلص.",
+  "auth/cancelled-popup-request": "اتقفلت نافذة جوجل قبل ما تخلص.",
+  "auth/popup-blocked": "المتصفح منع نافذة جوجل. اسمح بالنوافذ المنبثقة.",
+  "auth/unauthorized-domain": "الدومين ده مش مضاف في Firebase (Authorized domains).",
+  "auth/operation-not-allowed": "طريقة الدخول دي مش متفعلة في Firebase Authentication.",
+  "auth/configuration-not-found": "Firebase Authentication لسه متفعلش في المشروع (Get started).",
+  "auth/network-request-failed": "مشكلة في الاتصال."
+};
+const say = (t, ok) => { const m = $("msg"); m.className = ok ? "ok" : "err"; m.textContent = t; };
+const fail = (e) => say(ERR[e.code] || ("حصلت مشكلة: " + (e.code || e.message)));
+
+$("g").onclick = async () => { say(""); try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { fail(e); } };
+$("signin").onclick = async () => { say(""); try { await signInWithEmailAndPassword(auth, $("em").value.trim(), $("pw").value); } catch (e) { fail(e); } };
+$("signup").onclick = async () => { say(""); try { await createUserWithEmailAndPassword(auth, $("em").value.trim(), $("pw").value); } catch (e) { fail(e); } };
+$("reset").onclick = async () => {
+  const em = $("em").value.trim(); if (!em) return say("اكتب الإيميل الأول.");
+  try { await sendPasswordResetEmail(auth, em); say("لو الإيميل مسجل، هيوصلك لينك لتغيير كلمة السر.", true); } catch (e) { fail(e); }
+};
+$("out").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, (u) => {
+  $("auth").classList.toggle("hidden", !!u);
+  $("app").classList.toggle("hidden", !u);
+  $("out").classList.toggle("hidden", !u);
+  $("who").textContent = u ? "مسجل دخول: " + (u.email || u.displayName || "") : "";
+});
+
+// search
+const p = (d) => d.price && d.price !== "0" ? d.price + " جنيه" : "السعر غير متاح";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let timer, ctl;
+$("q").addEventListener("input", () => {
+  clearTimeout(timer); if (ctl) ctl.abort();
+  const q = $("q").value.trim(); $("dc").classList.add("hidden");
+  if (q.length < 2) { $("ls").classList.add("hidden"); $("st").textContent = ""; return; }
+  $("st").textContent = "بندوّر…";
+  timer = setTimeout(async () => {
+    ctl = new AbortController();
+    try {
+      const r = await fetch(`${API}/v1/search?q=${encodeURIComponent(q)}&limit=8`, { signal: ctl.signal });
+      if (r.status === 429) { $("st").textContent = "طلبات كتير. استنى دقيقة وجرب تاني."; return; }
+      if (!r.ok) throw new Error();
+      const list = (await r.json()).results || [];
+      $("st").textContent = list.length ? "" : "مفيش دوا بالاسم ده. جرب اللغة التانية أو الباركود.";
+      const ul = $("ls"); ul.innerHTML = ""; ul.classList.toggle("hidden", !list.length);
+      list.forEach((d) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<button type="button" class="opt"><b>${esc(d.arabic || d.name)}</b>${d.arabic && d.name ? `<small dir="ltr" style="text-align:start">${esc(d.name)}</small>` : ""}<span class="pr">${esc(p(d))}</span></button>`;
+        li.firstChild.onclick = () => show(d);
+        ul.appendChild(li);
+      });
+    } catch (e) { if (e.name !== "AbortError") $("st").textContent = "حصلت مشكلة في الاتصال."; }
+  }, 350);
+});
+function show(d) {
+  $("ls").classList.add("hidden"); $("st").textContent = "";
+  const f = [["المادة الفعالة", d.active], ["الشركة", d.company], ["التصنيف", d.description], ["الوحدات", d.units], ["الباركود", d.barcode], ["الاستخدامات", d.uses]].filter((x) => x[1]);
+  const old = d.oldprice && d.oldprice !== d.price ? `<p class="hint">السعر قبل الزيادة: <s>${esc(d.oldprice)} جنيه</s></p>` : "";
+  $("dc").innerHTML = `<div class="head"><div><b style="font-size:18px">${esc(d.arabic || d.name)}</b><div dir="ltr" class="hint">${esc(d.name)}</div></div><div class="price">${esc(p(d))}</div></div>${old}<dl>${f.map((x) => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join("")}</dl>`;
+  $("dc").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
